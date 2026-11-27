@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Book Koloid — Kimia Fisika</title>
+
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========================================
+       DESIGN TOKENS — FMIPA / Nature Theme
+       ======================================== */
+    :root {
+      /* Workspace: deep forest green-black */
+      --bg-workspace: #0f1a14;
+      --bg-toolbar: #152018;
+      --border-subtle: #2a3d30;
+
+      /* Accent: teal-green nature tones */
+      --accent: #0d9488;
+      --accent-light: #14b8a6;
+      --accent-glow: rgba(13,148,136,0.25);
+
+      /* Page */
+      --page-paper: #FDFCFA;
+      --page-ink: #1a2e23;
+      --page-muted: #5f7a6a;
+      --page-accent: #0d7c72;
+      --page-heading-border: #c8e0d4;
+      --page-table-header: #e6f2ec;
+      --page-table-border: #c4d9ce;
+      --page-blockquote-bg: #eef6f1;
+
+      /* Cover */
+      --cover-fallback: #0c2818;
+
+      /* Typography */
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-book: 'Source Sans 3', 'Merriweather', Georgia, serif;
+      --book-font-size: 15px;
+      --book-line-height: 1.72;
+    }
+
+    /* ========================================
+       RESET
+       ======================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [x-cloak] { display: none !important; }
+
+    html, body {
+      height: 100%; width: 100%;
+      overflow: hidden;
+      background: var(--bg-workspace);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      color: #c4d9ce;
+    }
+
+    /* ========================================
+       SVG BACKGROUND PATTERN — molecule/hex
+       ======================================== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2314b8a6' stroke-width='1'%3E%3Ccircle cx='20' cy='20' r='4'/%3E%3Ccircle cx='60' cy='10' r='3'/%3E%3Ccircle cx='100' cy='25' r='5'/%3E%3Ccircle cx='40' cy='60' r='3'/%3E%3Ccircle cx='80' cy='55' r='4'/%3E%3Ccircle cx='15' cy='95' r='3'/%3E%3Ccircle cx='55' cy='100' r='4'/%3E%3Ccircle cx='95' cy='85' r='3'/%3E%3Cline x1='20' y1='20' x2='60' y2='10'/%3E%3Cline x1='60' y1='10' x2='100' y2='25'/%3E%3Cline x1='20' y1='20' x2='40' y2='60'/%3E%3Cline x1='60' y1='10' x2='80' y2='55'/%3E%3Cline x1='40' y1='60' x2='80' y2='55'/%3E%3Cline x1='100' y1='25' x2='80' y2='55'/%3E%3Cline x1='15' y1='95' x2='40' y2='60'/%3E%3Cline x1='55' y1='100' x2='80' y2='55'/%3E%3Cline x1='55' y1='100' x2='15' y2='95'/%3E%3Cline x1='95' y1='85' x2='55' y2='100'/%3E%3Cline x1='95' y1='85' x2='80' y2='55'/%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    /* ========================================
+       LAYOUT: 100vh locked
+       ======================================== */
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* --- TOP BAR --- */
+    .top-bar {
+      height: 52px;
+      min-height: 52px;
+      background: var(--bg-toolbar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+
+    .top-bar .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* SVG molecule icon for branding */
+    .brand-icon {
+      width: 28px; height: 28px;
+      flex-shrink: 0;
+    }
+    .brand-icon circle { fill: var(--accent); }
+    .brand-icon line { stroke: var(--accent-light); stroke-width: 2; }
+
+    .top-bar .title-group {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .top-bar .book-title {
+      font-weight: 600; font-size: 14px; color: #e0ede5;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .top-bar .book-author {
+      font-size: 11px; color: var(--page-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .top-bar .right {
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 5px; padding: 6px 12px;
+      border: 1px solid var(--border-subtle); border-radius: 8px;
+      background: transparent; color: #b0c8b8;
+      font-family: var(--font-ui); font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+      line-height: 1;
+    }
+    .btn:hover { background: rgba(13,148,136,0.12); border-color: var(--accent); color: var(--accent-light); }
+    .btn-icon { padding: 6px 8px; }
+    .btn .size-label { min-width: 28px; text-align: center; }
+
+    /* --- FLIPBOOK STAGE --- */
+    .flipbook-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .book-container {
+      position: relative;
+      border-radius: 6px;
+      box-shadow:
+        0 2px 8px rgba(0,0,0,0.3),
+        0 20px 50px rgba(0,0,0,0.5),
+        0 0 80px rgba(13,148,136,0.06);
+    }
+
+    /* --- BOTTOM BAR --- */
+    .bottom-bar {
+      height: 48px; min-height: 48px;
+      background: var(--bg-toolbar);
+      border-top: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      z-index: 100;
+    }
+
+    .page-info {
+      font-size: 12px; color: var(--page-muted);
+      min-width: 160px; text-align: center; letter-spacing: 0.3px;
+    }
+
+    /* NAV ARROWS (SVG-based, no emoji) */
+    .nav-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--border-subtle); background: transparent;
+      color: #b0c8b8; cursor: pointer; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: rgba(13,148,136,0.15); border-color: var(--accent); color: var(--accent-light); }
+    .nav-btn svg { width: 16px; height: 16px; }
+
+    /* ========================================
+       BOOK PAGES
+       ======================================== */
+    .page {
+      background: var(--page-paper);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .page-content {
+      padding: 36px 30px 50px 30px;
+      font-family: var(--font-book);
+      font-size: var(--book-font-size);
+      line-height: var(--book-line-height);
+      color: var(--page-ink);
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Decorative top-edge bar on each page */
+    .page-content::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent) 0%, #2dd4bf 50%, transparent 100%);
+      opacity: 0.5;
+    }
+
+    /* Headings */
+    .page-content h1 {
+      font-family: var(--font-ui);
+      font-size: 1.45em; font-weight: 700; line-height: 1.3;
+      color: #0a5e54;
+      margin: 0.7em 0 0.45em;
+      padding-bottom: 0.3em;
+      border-bottom: 2px solid var(--page-heading-border);
+    }
+    .page-content h2 {
+      font-family: var(--font-ui);
+      font-size: 1.22em; font-weight: 700; line-height: 1.3;
+      color: #0d7c72;
+      margin: 0.65em 0 0.35em;
+      padding-bottom: 0.2em;
+      border-bottom: 1px solid var(--page-heading-border);
+    }
+    .page-content h3 {
+      font-family: var(--font-ui);
+      font-size: 1.05em; font-weight: 600; line-height: 1.35;
+      color: #127a6e;
+      margin: 0.5em 0 0.3em;
+    }
+
+    /* Body text */
+    .page-content p {
+      margin: 0 0 0.65em;
+      text-align: justify;
+      hyphens: auto;
+    }
+    .page-content strong { font-weight: 700; color: #163d2e; }
+    .page-content em { font-style: italic; }
+
+    .page-content ul, .page-content ol {
+      margin: 0.35em 0 0.65em 1.1em;
+    }
+    .page-content li { margin-bottom: 0.3em; }
+
+    /* Blockquote */
+    .page-content blockquote {
+      margin: 0.6em 0; padding: 0.65em 1em;
+      border-left: 3px solid var(--accent);
+      background: var(--page-blockquote-bg);
+      font-style: italic; color: #2c5047;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .page-content hr {
+      border: none; border-top: 1px solid var(--page-heading-border);
+      margin: 0.75em 0;
+    }
+
+    /* Tables */
+    .page-content table {
+      width: 100%; border-collapse: collapse;
+      margin: 0.5em 0; font-size: 0.86em; line-height: 1.45;
+      border-radius: 6px; overflow: hidden;
+    }
+    .page-content thead th {
+      background: var(--page-table-header);
+      border: 1px solid var(--page-table-border);
+      padding: 7px 8px; text-align: left;
+      font-weight: 600; color: #0d5c52;
+      font-family: var(--font-ui); font-size: 0.95em;
+    }
+    .page-content tbody td {
+      border: 1px solid var(--page-table-border);
+      padding: 5px 8px; text-align: left; vertical-align: top;
+    }
+    .page-content tbody tr:nth-child(even) { background: #f5faf7; }
+
+    /* KaTeX */
+    .page-content .katex { font-size: 1em; }
+    .page-content .katex-display { margin: 0.5em 0; overflow-x: auto; }
+
+    /* Page number */
+    .page-number {
+      position: absolute;
+      bottom: 14px; left: 0; right: 0;
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: 10px; color: var(--page-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* Spine gutter shadow */
+    .page::after {
+      content: ''; position: absolute; top: 0;
+      width: 20px; height: 100%; pointer-events: none; z-index: 5;
+    }
+    .page[data-side="left"]::after {
+      right: 0;
+      background: linear-gradient(to left, rgba(0,0,0,0.06), transparent);
+    }
+    .page[data-side="right"]::after {
+      left: 0;
+      background: linear-gradient(to right, rgba(0,0,0,0.06), transparent);
+    }
+
+    /* ========================================
+       COVER PAGES
+       ======================================== */
+    .cover-page {
+      background: var(--cover-fallback);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .cover-page img { width: 100%; height: 100%; object-fit: cover; }
+
+    .back-cover {
+      background: linear-gradient(135deg, #0c2818 0%, #0a3a28 50%, #0f1a14 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .back-cover-inner {
+      text-align: center; color: #3d6b55;
+    }
+    .back-cover-inner svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .back-cover-inner .bc-text { font-size: 11px; opacity: 0.6; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ========================================
+       LOADING
+       ======================================== */
+    .loading-overlay {
+      position: fixed; inset: 0;
+      background: var(--bg-workspace);
+      z-index: 999;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border-subtle);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 13px; color: var(--page-muted); }
+
+    /* ========================================
+       MEASUREMENT CONTAINER (offscreen)
+       ======================================== */
+    #measure-container {
+      position: absolute; top: -9999px; left: -9999px;
+      visibility: hidden; z-index: -1;
+    }
+
+    /* StPageFlip overrides */
+    .stf__wrapper { overflow: visible !important; }
+    .stf__parent { overflow: visible !important; }
+
+    /* Fullscreen */
+    :fullscreen #app, :-webkit-full-screen #app { background: var(--bg-workspace); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .top-bar { padding: 0 12px; }
+      .page-content { padding: 24px 18px 40px 18px; }
+      .top-bar .book-title { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app" x-data="ebookApp" x-cloak>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" x-show="loading" x-transition.opacity>
+    <div class="spinner"></div>
+    <div class="loading-text">Memuat buku…</div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="left">
+      <!-- Molecule SVG icon -->
+      <svg class="brand-icon" viewBox="0 0 32 32" fill="none">
+        <circle cx="8" cy="8" r="3.5"/><circle cx="24" cy="8" r="3"/><circle cx="16" cy="24" r="4"/>
+        <circle cx="28" cy="22" r="2.5"/><circle cx="4" cy="22" r="2.5"/>
+        <line x1="8" y1="8" x2="24" y2="8"/><line x1="8" y1="8" x2="16" y2="24"/>
+        <line x1="24" y1="8" x2="16" y2="24"/><line x1="16" y1="24" x2="28" y2="22"/>
+        <line x1="16" y1="24" x2="4" y2="22"/>
+      </svg>
+      <div class="title-group">
+        <div class="book-title" x-text="bookTitle"></div>
+        <div class="book-author" x-text="bookAuthor"></div>
+      </div>
+    </div>
+    <div class="right">
+      <button class="btn btn-icon" @click="changeFontSize(-1)" title="Perkecil huruf">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+        <span style="font-size:13px; font-weight:600;">A</span>
+      </button>
+      <span class="btn" style="cursor:default; padding:4px 6px; min-width:36px; text-align:center;"
+            x-text="currentFontSize + 'px'"></span>
+      <button class="btn btn-icon" @click="changeFontSize(1)" title="Perbesar huruf">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span style="font-size:13px; font-weight:600;">A</span>
+      </button>
+      <button class="btn btn-icon" @click="toggleFullscreen()" title="Layar penuh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- FLIPBOOK STAGE -->
+  <main class="flipbook-stage">
+    <div class="book-container" id="book-container"></div>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <footer class="bottom-bar">
+    <button class="nav-btn" @click="prevPage()" title="Sebelumnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <span class="page-info" x-text="pageIndicator"></span>
+    <button class="nav-btn" @click="nextPage()" title="Selanjutnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 6 15 12 9 18"/>
+      </svg>
+    </button>
+  </footer>
+
+</div>
+
+<!-- Measurement container -->
+<div id="measure-container"></div>
+
+<!-- CDN SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+<!-- EMBEDDED MATERI -->
+<script id="default-materi" type="text/markdown">
+# Modul Kimia Fisika: Sistem Dispersi dan Kinetika Koloid
+
+**Penyusun:** Muhammad Isa
+**Bidang Kajian:** Kimia Fisika & Termodinamika Antarmuka
+**Versi Dokumen:** 1.0
+
+---
+
+## Abstrak
+
+Modul ini mengkaji karakteristik termodinamika, optik, dan elektrokinetik dari sistem koloid sebagai fase peralihan antara larutan sejati (*true solution*) dan suspensi kasar. Pembahasan mencakup klasifikasi fase terdispersi, fenomena antarmuka, mekanisme stabilisasi muatan permukaan melalui lapisan ganda listrik, serta metode preparasi sintesis secara kondensasi maupun dispersi.
+
+> "Stabilitas sistem koloid tidak ditentukan oleh kesetimbangan termodinamika sejati, melainkan oleh penghalang energi kinetik yang mencegah agregasi partikel pada skala nanometer."
+
+---
+
+## Bab 1: Klasifikasi dan Dimensi Sistem Dispersi
+
+Sistem dispersi terbentuk ketika suatu spesi kimia (**fase terdispersi**) didistribusikan secara merata ke dalam matriks kontinu lain (**medium pendispersi**). Pembedaan fundamental antarjenis dispersi didasarkan pada dimensi diameter partikel terdispersi serta homogenitas fasa secara makroskopis maupun mikroskopis.
+
+### 1.1 Komparasi Parameter Dispersi
+
+| Parameter Evaluasi | Larutan Sejati | Sistem Koloid | Suspensi Kasar |
+| :--- | :--- | :--- | :--- |
+| **Dimensi Partikel** | $< 1\text{ nm}$ | $1\text{ nm} - 100\text{ nm}$ | $> 100\text{ nm}$ |
+| **Jumlah Fase** | Satu fase (homogen) | Dua fase (heterogen mikroskopis) | Dua fase (heterogen makroskopis) |
+| **Kestabilan Gravitasi** | Stabil secara termodinamika | Stabil secara kinetik | Tidak stabil (mengendap) |
+| **Metode Pemisahan** | Tidak dapat disaring | Penyaringan ultra (*ultrafiltration*) | Penyaringan konvensional |
+| **Fenomena Optik** | Transparan (meneruskan cahaya) | Menghamburkan cahaya (Efek Tyndall) | Keruh (menghalangi cahaya) |
+
+### 1.2 Tipologi Koloid Berdasarkan Wujud Fase
+Kombinasi antara tiga wujud materi pada fase terdispersi dan medium pendispersi menghasilkan delapan kelas utama sistem koloid:
+
+1. **Sol:** Fase padat terdispersi dalam medium cair (contoh: sol emas, sol belerang, tinta pigmen).
+2. **Sol Padat:** Fase padat terdispersi dalam medium padat (contoh: kaca rubi, paduan logam).
+3. **Emulsi:** Fase cair terdispersi dalam medium cair yang saling tidak melarutkan (contoh: susu, lateks).
+4. **Emulsi Padat (Gel):** Fase cair terdispersi dalam medium padat yang membentuk jaringan semi-kaku (contoh: agar-agar, silika gel).
+5. **Buih (Busa):** Fase gas terdispersi dalam medium cair (contoh: buih sabun, krim kocok).
+6. **Buih Padat:** Fase gas terdispersi dalam medium padat (contoh: batu apung, *styrofoam*).
+7. **Aerosol Cair:** Fase cair terdispersi dalam medium gas (contoh: kabut, awan).
+8. **Aerosol Padat:** Fase padat terdispersi dalam medium gas (contoh: asap pembakaran, debu atmosfer).
+
+---
+
+## Bab 2: Fenomena Optik dan Kinetik Koloid
+
+Partikel koloid yang berada pada rentang nanometer memperlihatkan interaksi unik terhadap radiasi elektromagnetik dan tumbukan termal molekul pelarut.
+
+### 2.1 Efek Tyndall dan Hamburan Cahaya
+Ketika berkas cahaya dilewatkan melalui sistem koloid, partikel terdispersi menghamburkan cahaya ke segala arah akibat kesebandingan ukuran partikel dengan panjang gelombang cahaya tampak ($400\text{ nm} - 700\text{ nm}$). Fenomena ini dikenal sebagai **Efek Tyndall** dan menjadi instrumen diagnostik untuk membedakan koloid dari larutan sejati yang bersifat transparan optik.
+
+### 2.2 Gerak Brown dan Difusi Termal
+Pengamatan menggunakan ultramikroskop menunjukkan partikel koloid bergerak secara acak dan kontinu dalam lintasan zig-zag (**Gerak Brown**). Gerakan ini dipicu oleh tumbukan asimetris molekul-molekul medium pendispersi yang memiliki energi kinetik termal terhadap permukaan partikel koloid, sehingga mampu mengimbangi gaya gravitasi dan mencegah sedimentasi.
+
+---
+
+## Bab 3: Sifat Elektrokinetik dan Mekanisme Koagulasi
+
+Stabilitas koloid liofobik sangat bergantung pada keberadaan lapisan ganda listrik (*electrical double layer*) di sekitar permukaan partikel.
+
+### 3.1 Adsorpsi Ion dan Potensial Zeta
+Partikel koloid memperoleh muatan listrik melalui adsorpsi selektif ion-ion tertentu dari medium pendispersi atau ionisasi gugus fungsi permukaan. Gaya tolak-menolak elektrostatik antarpartikel bermuatan sejenis mencegah terjadinya penggabungan (*flokulasi*). Besarnya tolakan ini diukur melalui parameter **Potensial Zeta** ($\zeta$).
+
+### 3.2 Koagulasi dan Aturan Schulze-Hardy
+Penambahan elektrolit ke dalam sol liofob akan memampatkan lapisan ganda listrik dan menurunkan potensial zeta hingga mencapai titik isoelektrik ($\zeta \approx 0$), menyebabkan partikel menggumpal dan mengendap (**koagulasi**).
+
+* **Aturan Schulze-Hardy:** Daya koagulasi suatu ion berlawanan muatan meningkat secara eksponensial seiring bertambahnya valensi ion tersebut ($\text{Al}^{3+} > \text{Ba}^{2+} > \text{Na}^{+}$ untuk sol bermuatan negatif).
+* **Koloid Pelindung (*Protective Colloid*):** Penambahan koloid liofil (seperti gelatin) pada sol liofob membentuk selubung hidrasi yang menghalangi kontak langsung antarpartikel sehingga meningkatkan ketahanan terhadap koagulasi.
+
+---
+
+## Bab 4: Metode Preparasi Sistem Koloid
+
+Pembentukan partikel berukuran koloid dapat ditempuh melalui dua pendekatan sintesis yang berlawanan secara ukuran awal prekursor:
+
+1. **Metode Kondensasi (*Bottom-Up*):** Menggabungkan spesi molekuler atau ionik dari larutan sejati menjadi agregat berukuran koloid melalui reaksi kimia (reaksi redoks, hidrolisis, dekomposisi rangkap) atau pergantian pelarut.
+2. **Metode Dispersi (*Top-Down*):** Memecah partikel suspensi kasar menjadi partikel koloid melalui energi mekanik (*colloid mill*), busur listrik Bredig untuk logam, atau **peptisasi** (penambahan agen pemecah endapan menggunakan ion sejenis).
+</script>
+
+<!-- APPLICATION LOGIC -->
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('ebookApp', () => ({
+    loading: true,
+    bookTitle: 'Sistem Dispersi dan Kinetika Koloid',
+    bookAuthor: 'Muhammad Isa Siregar, S.Si., M.Pd.',
+    currentFontSize: 15,
+    pageFlipInstance: null,
+    currentPageIndex: 0,
+    totalPages: 0,
+    pageIndicator: '',
+
+    async init() {
+      try {
+        const defaultMateri = document.getElementById('default-materi').textContent;
+        this.mdContent = defaultMateri;
+        await this.$nextTick();
+        await new Promise(r => setTimeout(r, 350));
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        await this.buildBook();
+      } catch (err) {
+        console.error('Init error:', err);
+      }
+      this.loading = false;
+    },
+
+    changeFontSize(delta) {
+      const ns = this.currentFontSize + delta;
+      if (ns < 13 || ns > 18) return;
+      this.currentFontSize = ns;
+      document.documentElement.style.setProperty('--book-font-size', ns + 'px');
+      this.rebuildBook();
+    },
+
+    async rebuildBook() {
+      this.loading = true;
+      if (this.pageFlipInstance) { this.pageFlipInstance.destroy(); this.pageFlipInstance = null; }
+      document.getElementById('book-container').innerHTML = '';
+      await this.$nextTick();
+      await new Promise(r => setTimeout(r, 100));
+      await this.buildBook();
+      this.loading = false;
+    },
+
+    toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    },
+
+    prevPage() { if (this.pageFlipInstance) this.pageFlipInstance.flipPrev(); },
+    nextPage() { if (this.pageFlipInstance) this.pageFlipInstance.flipNext(); },
+
+    updatePageIndicator() {
+      if (!this.pageFlipInstance) return;
+      const c = this.pageFlipInstance.getCurrentPageIndex();
+      this.currentPageIndex = c;
+      const t = this.totalPages;
+      if (c === 0) this.pageIndicator = 'Sampul Depan';
+      else if (c >= t - 1) this.pageIndicator = 'Sampul Belakang';
+      else {
+        const r = c + 1;
+        this.pageIndicator = (r < t - 1)
+          ? `Halaman ${c} \u2013 ${r} dari ${t - 2}`
+          : `Halaman ${c} dari ${t - 2}`;
+      }
+    },
+
+    // === BUILD BOOK ===
+    async buildBook() {
+      const container = document.getElementById('book-container');
+      container.innerHTML = '';
+
+      const stageEl = document.querySelector('.flipbook-stage');
+      const stageH = stageEl.clientHeight;
+      const stageW = stageEl.clientWidth;
+      const ratio = 1.414;
+      let pH = Math.min(stageH - 30, 820);
+      let pW = Math.floor(pH / ratio);
+      const maxSpread = stageW - 40;
+      if (pW * 2 > maxSpread) { pW = Math.floor(maxSpread / 2); pH = Math.floor(pW * ratio); }
+
+      const mdHtml = this.parseMarkdown(this.mdContent || '');
+      const contentPages = await this.paginateContent(mdHtml, pW, pH);
+
+      const pages = [];
+
+      // --- FRONT COVER (hard) ---
+      const fc = document.createElement('div');
+      fc.className = 'page cover-page';
+      fc.setAttribute('data-density', 'hard');
+      fc.innerHTML = '<img src="cover-web.jpg" alt="Cover Modul Koloid">';
+      pages.push(fc);
+
+      // --- CONTENT PAGES ---
+      contentPages.forEach((html, idx) => {
+        const pg = document.createElement('div');
+        pg.className = 'page';
+        pg.setAttribute('data-side', (idx % 2 === 0) ? 'right' : 'left');
+        pg.innerHTML = `<div class="page-content">${html}</div><div class="page-number">${idx + 1}</div>`;
+        pages.push(pg);
+      });
+
+      // Pad to even before back cover
+      if (pages.length % 2 !== 0) {
+        const bl = document.createElement('div');
+        bl.className = 'page';
+        bl.innerHTML = '<div class="page-content"></div>';
+        pages.push(bl);
+      }
+
+      // --- BACK COVER (hard) ---
+      const bc = document.createElement('div');
+      bc.className = 'page back-cover';
+      bc.setAttribute('data-density', 'hard');
+      bc.innerHTML = `
+        <div class="back-cover-inner">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="24" cy="16" r="6"/><circle cx="12" cy="34" r="4.5"/><circle cx="36" cy="34" r="4.5"/>
+            <line x1="24" y1="22" x2="12" y2="29.5"/><line x1="24" y1="22" x2="36" y2="29.5"/>
+            <line x1="12" y1="34" x2="36" y2="34"/>
+          </svg>
+          <div class="bc-text">Kimia Fisika — FMIPA</div>
+        </div>`;
+      pages.push(bc);
+
+      // Ensure even total
+      if (pages.length % 2 !== 0) {
+        const bl = document.createElement('div');
+        bl.className = 'page';
+        bl.innerHTML = '<div class="page-content"></div>';
+        pages.splice(pages.length - 1, 0, bl);
+      }
+
+      pages.forEach(p => container.appendChild(p));
+      this.totalPages = pages.length;
+
+      await this.$nextTick();
+
+      this.pageFlipInstance = new St.PageFlip(container, {
+        width: pW, height: pH, size: 'fixed',
+        minWidth: pW, maxWidth: pW, minHeight: pH, maxHeight: pH,
+        showCover: true, mobileScrollSupport: false,
+        drawShadow: true, flippingTime: 700,
+        useMouseEvents: true, swipeDistance: 30, autoSize: false,
+      });
+
+      this.pageFlipInstance.loadFromHTML(container.querySelectorAll('.page'));
+      this.pageFlipInstance.on('flip', (e) => { this.currentPageIndex = e.data; this.updatePageIndicator(); });
+      this.updatePageIndicator();
+
+      container.querySelectorAll('.page-content').forEach(el => this.renderKatex(el));
+    },
+
+    parseMarkdown(md) {
+      marked.use({ gfm: true, breaks: false });
+      return marked.parse(md);
+    },
+
+    renderKatex(el) {
+      if (!el || typeof renderMathInElement === 'undefined') return;
+      renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true },
+        ],
+        throwOnError: false, trust: true,
+      });
+    },
+
+    // === AUTO-PAGINATION ===
+    async paginateContent(html, pageW, pageH) {
+      const mc = document.getElementById('measure-container');
+      const pad = { top: 36, right: 30, bottom: 50, left: 30 };
+      const cW = pageW - pad.left - pad.right;
+      const safeH = pageH - pad.top - pad.bottom - 22;
+
+      Object.assign(mc.style, {
+        width: cW + 'px',
+        fontFamily: "'Source Sans 3', 'Merriweather', Georgia, serif",
+        fontSize: this.currentFontSize + 'px',
+        lineHeight: '1.72',
+        position: 'absolute', top: '-9999px', left: '-9999px',
+        visibility: 'hidden', padding: '0', height: 'auto', overflow: 'visible',
+      });
+      mc.className = 'page-content';
+
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      Object.assign(tmp.style, {
+        position: 'absolute', visibility: 'hidden',
+        width: cW + 'px', height: 'auto', overflow: 'visible', padding: '0',
+        fontSize: this.currentFontSize + 'px', lineHeight: '1.72',
+      });
+      tmp.className = 'page-content';
+      document.body.appendChild(tmp);
+      this.renderKatex(tmp);
+      await new Promise(r => setTimeout(r, 120));
+
+      const children = Array.from(tmp.children);
+      const pages = [];
+      let curElems = [], curH = 0;
+
+      for (const child of children) {
+        const clone = child.cloneNode(true);
+        mc.innerHTML = '';
+        mc.appendChild(clone);
+        void mc.offsetHeight;
+        const st = getComputedStyle(child);
+        const mT = parseFloat(st.marginTop) || 0;
+        const mB = parseFloat(st.marginBottom) || 0;
+        const eH = clone.offsetHeight + mT + mB;
+        mc.innerHTML = '';
+
+        if (curH + eH > safeH && curElems.length > 0) {
+          pages.push(curElems.join(''));
+          curElems = []; curH = 0;
+        }
+
+        if (eH > safeH && curElems.length === 0) {
+          if (child.tagName === 'TABLE') {
+            this.splitTable(child, safeH, cW, mc).forEach(tp => pages.push(tp));
+            continue;
+          }
+          curElems.push(child.outerHTML);
+          pages.push(curElems.join(''));
+          curElems = []; curH = 0;
+          continue;
+        }
+
+        curElems.push(child.outerHTML);
+        curH += eH;
+      }
+      if (curElems.length > 0) pages.push(curElems.join(''));
+
+      document.body.removeChild(tmp);
+      mc.innerHTML = ''; mc.className = '';
+      return pages;
+    },
+
+    splitTable(tEl, safeH, cW, mc) {
+      const pages = [];
+      const thead = tEl.querySelector('thead');
+      const rows = Array.from(tEl.querySelectorAll('tbody tr'));
+      const thHtml = thead ? thead.outerHTML : '';
+      let thH = 0;
+      if (thead) {
+        mc.innerHTML = `<table style="width:100%;border-collapse:collapse">${thHtml}</table>`;
+        thH = mc.firstChild.offsetHeight;
+        mc.innerHTML = '';
+      }
+      let cRows = [], cRH = thH;
+      for (const row of rows) {
+        mc.innerHTML = `<table style="width:100%;border-collapse:collapse"><tbody>${row.outerHTML}</tbody></table>`;
+        const rH = mc.firstChild.offsetHeight;
+        mc.innerHTML = '';
+        if (cRH + rH > safeH && cRows.length > 0) {
+          pages.push(`<table style="width:100%;border-collapse:collapse">${thHtml}<tbody>${cRows.join('')}</tbody></table>`);
+          cRows = []; cRH = thH;
+        }
+        cRows.push(row.outerHTML); cRH += rH;
+      }
+      if (cRows.length > 0) {
+        pages.push(`<table style="width:100%;border-collapse:collapse">${thHtml}<tbody>${cRows.join('')}</tbody></table>`);
+      }
+      return pages;
+    },
+  }));
+});
+</script>
+</body>
+</html>
